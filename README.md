@@ -9,7 +9,7 @@ except a lawyer, via the review endpoints.
 ```mermaid
 flowchart LR
     Browser["Browser SPA\n(frontend/)"] <-->|session cookie| API["FastAPI\n(main.py, app/api/)"]
-    API <-->|SQLAlchemy| DB[("PostgreSQL\nAiven or local SQLite")]
+    API <-->|SQLAlchemy| DB[("PostgreSQL\n(Aiven)")]
 
     subgraph Pipeline["Governed review pipeline (app/workflows/)"]
         direction LR
@@ -34,10 +34,11 @@ uv pip install -r requirements.txt   # installs into legalenv/
 python main.py                       # http://127.0.0.1:8000
 ```
 
-No `.env` needed to start — every setting defaults to zero-setup local
-values (SQLite, mock LLM, no signing secret: sessions are opaque tokens
-looked up in `user_sessions`, not JWTs). To use Postgres, copy
-`.env.example` to `.env` and set `DATABASE_URL`.
+`.env` is required: copy `.env.example` to `.env` and set `DATABASE_URL`
+to your Aiven Postgres connection string — there is no local-database
+fallback. Every other setting defaults to zero-setup local values (mock
+LLM, no signing secret: sessions are opaque tokens looked up in
+`user_sessions`, not JWTs).
 
 Sessions slide forward on every request and lapse after
 `SESSION_INACTIVITY_MINUTES` (default 180) of idleness; the cookie itself
@@ -49,7 +50,7 @@ exactly like a nonexistent one.
 
 ## What's implemented
 
-- FastAPI + PostgreSQL/SQLite, real bcrypt accounts, DB-backed sessions
+- FastAPI + PostgreSQL (Aiven), real bcrypt accounts, DB-backed sessions
 - 5 agents (intake/clause/risk/deadline/compliance) via `agent_framework`
 - Governance layer enforcing RULE-001–008, full audit trail, console +
   rotating-file logging

@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,7 +13,17 @@ class Settings(BaseSettings):
 
     app_name: str = "LegalGuard AI"
 
-    database_url: str = "sqlite:///./legalguard.db"
+    database_url: str
+
+    @field_validator("database_url")
+    @classmethod
+    def _require_postgres(cls, v: str) -> str:
+        if not v.startswith("postgresql"):
+            raise ValueError(
+                "DATABASE_URL must point to a Postgres (Aiven) database — "
+                "SQLite/local databases are not supported"
+            )
+        return v
 
     llm_provider: str = "mock"
 
