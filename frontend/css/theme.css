@@ -1,0 +1,73 @@
+/* Dark "governance command center" theme. Risk levels map to the status
+   scale: LOW=good, MEDIUM=warning, HIGH=serious, CRITICAL=critical. */
+
+:root {
+  color-scheme: dark;
+
+  --page-plane: #08090b;
+  --surface-1: #14161b;
+  --surface-2: #1a1d24;
+  --surface-3: #21252e;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #f5f6f8;
+  --text-secondary: #b9bcc7;
+  --text-muted: #7b7f8c;
+
+  --accent: #2fd9c7;
+  --accent-strong: #17c2b0;
+  --accent-soft: rgba(47, 217, 199, 0.14);
+  --accent-glow: rgba(47, 217, 199, 0.35);
+
+  --status-good: #0ca30c;
+  --status-good-soft: rgba(12, 163, 12, 0.14);
+  --status-warning: #fab219;
+  --status-warning-soft: rgba(250, 178, 25, 0.14);
+  --status-serious: #ec835a;
+  --status-serious-soft: rgba(236, 131, 90, 0.14);
+  --status-critical: #d03b3b;
+  --status-critical-soft: rgba(208, 59, 59, 0.16);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--page-plane);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(700px 480px at 12% -10%, var(--accent-soft), transparent 60%),
+    radial-gradient(600px 420px at 100% 0%, rgba(208, 59, 59, 0.08), transparent 55%),
+    linear-gradient(var(--page-plane), var(--page-plane)),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 42px);
+  animation: drift 40s linear infinite;
+}
+@keyframes drift {
+  0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 0 0, 0 0, 0 0, 0 -420px, -420px 0; }
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+svg { display: block; }
+

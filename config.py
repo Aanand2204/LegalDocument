@@ -21,10 +21,9 @@ class Settings(BaseSettings):
     risk_review_threshold: int = 61
     confidence_review_threshold: float = 0.75
 
-    # No signing secret: sessions are opaque tokens, not JWTs. The cookie
-    # has no Max-Age (cleared on browser close); session_inactivity_minutes
-    # is a sliding server-side deadline pushed forward on each request.
+    # Opaque tokens, not JWTs -- no signing secret needed.
     session_cookie_name: str = "legalguard_session"
+    # Sliding deadline, pushed forward on each request.
     session_inactivity_minutes: int = 180
     session_cookie_secure: bool = False
 

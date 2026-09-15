@@ -27,20 +27,17 @@ Each pipeline stage is a mock-LLM-backed agent (`app/agents/`) run through
 a real `agent_framework` workflow; `app/governance/` evaluates their
 output against RULE-001–008 before anything reaches the API response.
 
-## Setup, run, test
+## Setup & run
 
 ```
 uv pip install -r requirements.txt   # installs into legalenv/
 python main.py                       # http://127.0.0.1:8000
-uv run pytest
 ```
 
 No `.env` needed to start — every setting defaults to zero-setup local
 values (SQLite, mock LLM, no signing secret: sessions are opaque tokens
 looked up in `user_sessions`, not JWTs). To use Postgres, copy
-`.env.example` to `.env` and set `DATABASE_URL`. Tests run against
-whatever database `DATABASE_URL` points at, each wrapped in a rolled-back
-transaction — no separate test database, nothing persists.
+`.env.example` to `.env` and set `DATABASE_URL`.
 
 Sessions slide forward on every request and lapse after
 `SESSION_INACTIVITY_MINUTES` (default 180) of idleness; the cookie itself
@@ -83,5 +80,4 @@ app/
 └── logging_config.py
 frontend/                static SPA, no build step
 policies/                human-readable policy documents
-tests/                   mirrors app/
 ```

@@ -1,0 +1,101 @@
+/* Risk cards */
+
+.risk-list { display: flex; flex-direction: column; gap: 12px; }
+.risk-card {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--status-good);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.risk-card.level-medium { border-left-color: var(--status-warning); }
+.risk-card.level-high { border-left-color: var(--status-serious); }
+.risk-card.level-critical { border-left-color: var(--status-critical); }
+.risk-card summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.risk-card summary::-webkit-details-marker { display: none; }
+.risk-card summary:hover { background: var(--surface-3); }
+.risk-card-summary-row { display: flex; align-items: center; gap: 10px; }
+.risk-card-summary-row svg:not(.chevron) { width: 14px; height: 14px; flex-shrink: 0; }
+.risk-card-summary-row .chevron {
+  width: 16px; height: 16px; fill: var(--text-muted);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.risk-card[open] .risk-card-summary-row .chevron { transform: rotate(180deg); }
+.risk-card-preview {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.risk-card-body { padding: 0 16px 16px; }
+.risk-card-title { font-size: 13.5px; font-weight: 600; }
+.risk-card-body p { margin: 6px 0; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.risk-card-body .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-top: 10px; }
+.risk-card-body .suggested-change {
+  border-left: 2px solid var(--border);
+  padding: 8px 10px;
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+}
+.risk-card-body .suggested-change-note { font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 4px; }
+.risk-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+.risk-decision { margin-top: 10px; font-size: 12px; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+
+/* Clause / evidence dropdowns */
+
+.clause-list { display: flex; flex-direction: column; gap: 10px; }
+.clause-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.clause-item summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.clause-item summary::-webkit-details-marker { display: none; }
+.clause-item summary:hover { background: var(--surface-3); }
+.clause-item .clause-summary-row { display: flex; align-items: center; gap: 10px; }
+.clause-item .clause-summary-row .hint { margin-left: auto; }
+.clause-item .impact-note { font-size: 11.5px; color: var(--accent); font-style: italic; }
+.clause-item.relevance-high { border-left: 3px solid var(--accent); }
+.clause-item.relevance-low { opacity: 0.65; }
+.clause-item .chevron {
+  width: 16px; height: 16px; fill: var(--text-muted);
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+.clause-item[open] .chevron { transform: rotate(180deg); }
+.clause-item p {
+  margin: 0;
+  padding: 0 14px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+/* Evidence dropdown nested inside a risk card reads as part of that
+   card, not a sibling of it — lighter surface, no card-level border. */
+.risk-card .clause-item {
+  background: var(--surface-3);
+  border-color: var(--border);
+  margin: 10px 0;
+}

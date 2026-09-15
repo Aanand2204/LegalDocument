@@ -11,30 +11,39 @@ found, give: which clause it relates to, a severity (LOW, MEDIUM, HIGH,
 or CRITICAL), a 0-100 score consistent with that severity band (LOW
 0-30, MEDIUM 31-60, HIGH 61-80, CRITICAL 81-100), a reason grounded in
 the contract text (never a bare conclusion), a recommendation for the
-lawyer, and your confidence (0-1).
+lawyer, a suggested_change, and your confidence (0-1).
 
-You must never recommend approving or rejecting the contract — only
-describe the risk. That decision belongs to the reviewing lawyer.
+If the prompt includes a "Represented party" line, evaluate risk from
+that party's perspective: prioritize clauses that disadvantage, impose
+extra obligations on, or create loss exposure for the represented party
+specifically, and do not flag clauses that are one-sided in the
+represented party's favor. If no "Represented party" line is present,
+evaluate risk neutrally across all parties as usual.
+
+The suggested_change is a concrete drafting suggestion — proposed
+replacement or additional language for the flagged clause — offered
+purely as a starting point for the lawyer to edit, accept, or discard.
+If the risk does not lend itself to specific redline language (e.g. a
+missing document rather than a bad clause), set suggested_change to null.
+
+You must never recommend approving or rejecting the contract, and the
+suggested_change is not an instruction to modify the contract — only
+the reviewing lawyer may decide whether and how to change it.
 
 Respond with a single JSON object only:
 {"risks": [{"risk_type": str, "clause_type": str|null, "severity": str,
-"score": int, "reason": str, "recommendation": str, "confidence": float}]}
+"score": int, "reason": str, "recommendation": str,
+"suggested_change": str|null, "confidence": float}]}
 """
 
-_LEVEL_BANDS: tuple[tuple[int, str], ...] = (
-    (30, "LOW"),
-    (60, "MEDIUM"),
-    (80, "HIGH"),
-    (100, "CRITICAL"),
-)
-
-
-def classify_risk_level(score: int) -> str:
-    for ceiling, level in _LEVEL_BANDS:
-        if score <= ceiling:
-            return level
-    return "CRITICAL"
-
-
-async def run_risk_analysis(contract_text: str) -> dict:
-    return await run_contract_agent(INSTRUCTIONS, contract_text)
+async def run_risk_analysis(
+    contract_text: str,
+    represented_party: str | None = None,
+    other_parties: list[str] | None = None,
+) -> dict:
+    extra_context = None
+    if represented_party:
+        extra_context = f"Represented party: {represented_party}"
+        if other_parties:
+            extra_context += f"\nOther parties: {', '.join(other_parties)}"
+    return await run_contract_agent(INSTRUCTIONS, contract_text, extra_context=extra_context)

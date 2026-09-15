@@ -16,6 +16,7 @@ class RiskOut(BaseModel):
     risk_level: str
     reason: str
     recommendation: str
+    suggested_change: str | None
     confidence: float
     requires_human_review: bool
     human_decision: str | None

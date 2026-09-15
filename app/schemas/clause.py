@@ -15,3 +15,5 @@ class ClauseOut(BaseModel):
     page_number: int | None
     confidence: float | None
     created_at: dt.datetime
+    relevance: str = "neutral"
+    impact_note: str | None = None

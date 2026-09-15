@@ -20,6 +20,7 @@ class ContractSummary(BaseModel):
 
 class ContractDetail(ContractSummary):
     parties: list[str] | None
+    represented_party: str | None
     effective_date: dt.date | None
     expiry_date: dt.date | None
     document_hash: str
@@ -33,6 +34,20 @@ class ContractUploadResponse(BaseModel):
     filename: str
     status: str
     document_hash: str
+
+
+class ClearContractsResponse(BaseModel):
+    deleted: int
+
+
+class PartyDetectionResponse(BaseModel):
+    contract_type: str | None
+    parties: list[str]
+    effective_date: dt.date | None
+
+
+class AnalyzeRequest(BaseModel):
+    represented_party: str | None = None
 
 
 class ContractAnalyzeResponse(BaseModel):

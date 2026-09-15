@@ -45,3 +45,11 @@ def extract_document(filename: str, data: bytes) -> ExtractedDocument:
         raise UnsupportedDocumentType(f"Unsupported document type: {suffix!r}. Use .pdf or .docx.")
 
     return ExtractedDocument(text=text, sha256=compute_sha256(data))
+
+
+def extract_stored_document(document_path: str, filename: str) -> ExtractedDocument:
+    """Re-extracts text from a document already saved to disk (as opposed
+    to `extract_document`, which takes freshly-uploaded bytes)."""
+    with open(document_path, "rb") as fh:
+        data = fh.read()
+    return extract_document(filename, data)

@@ -21,9 +21,12 @@ def model_identity() -> tuple[str, str]:
     return f"legalguard-{get_settings().llm_provider}", "1.0"
 
 
-async def run_contract_agent(instructions: str, contract_text: str) -> dict:
+async def run_contract_agent(
+    instructions: str, contract_text: str, *, extra_context: str | None = None
+) -> dict:
     agent = build_agent(instructions)
-    prompt = f"Contract text:\n{contract_text}"
+    prefix = f"{extra_context}\n\n" if extra_context else ""
+    prompt = f"{prefix}Contract text:\n{contract_text}"
     return await run_agent_json(agent, prompt)
 
 

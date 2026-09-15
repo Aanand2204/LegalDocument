@@ -1,0 +1,57 @@
+/* Compliance checklist */
+
+.check-list { display: flex; flex-direction: column; gap: 2px; }
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.check-item:last-child { border-bottom: none; }
+.check-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.check-icon.pass { background: var(--status-good-soft); color: var(--status-good); }
+.check-icon.fail { background: var(--status-critical-soft); color: var(--status-critical); }
+.check-icon svg { width: 12px; height: 12px; fill: currentColor; }
+.check-score { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+/* Deadlines */
+
+.deadline-list { display: flex; flex-direction: column; gap: 10px; }
+.deadline-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.deadline-date {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 10px;
+  background: var(--surface-3);
+  font-weight: 700; font-size: 15px; flex-shrink: 0;
+}
+.deadline-date span { font-size: 9px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+.deadline-body { flex: 1; min-width: 0; }
+.deadline-type { font-size: 13px; font-weight: 560; text-transform: capitalize; }
+.deadline-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Audit trail */
+
+.timeline { position: relative; padding-left: 22px; }
+.timeline::before {
+  content: "";
+  position: absolute; left: 5px; top: 4px; bottom: 4px;
+  width: 1px; background: var(--border-strong);
+}
+.timeline-item { position: relative; padding-bottom: 18px; }
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-item::before {
+  content: "";
+  position: absolute; left: -22px; top: 3px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface-1), 0 0 10px 1px var(--accent-glow);
+}
+.timeline-item.governance::before { background: var(--status-warning); box-shadow: 0 0 0 3px var(--surface-1), 0 0 10px 1px rgba(250,178,25,.5); }
+.timeline-time { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+.timeline-title { font-size: 13px; font-weight: 570; margin: 2px 0; }
+.timeline-detail { font-size: 12px; color: var(--text-secondary); }

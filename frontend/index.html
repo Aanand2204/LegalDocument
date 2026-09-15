@@ -5,7 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LegalGuard AI</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><text y=%2220%22 font-size=%2220%22>&#9878;</text></svg>" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/layout-shell.css" />
+  <link rel="stylesheet" href="/css/layout-rail.css" />
+  <link rel="stylesheet" href="/css/layout-page.css" />
+  <link rel="stylesheet" href="/css/components-buttons.css" />
+  <link rel="stylesheet" href="/css/components-cards.css" />
+  <link rel="stylesheet" href="/css/components-upload.css" />
+  <link rel="stylesheet" href="/css/components-risk.css" />
+  <link rel="stylesheet" href="/css/components-compliance.css" />
+  <link rel="stylesheet" href="/css/components-overlay.css" />
+  <link rel="stylesheet" href="/css/auth-forms.css" />
+  <link rel="stylesheet" href="/css/home-hero.css" />
+  <link rel="stylesheet" href="/css/home-sections.css" />
 </head>
 <body>
   <div class="shell">
@@ -32,10 +44,12 @@
 
       <div class="rail-footer">
         <div class="user-chip">
-          <div class="user-avatar" id="user-avatar">–</div>
-          <div class="user-meta">
-            <div class="user-email" id="user-email">—</div>
-          </div>
+          <a class="user-chip-link" href="#/profile" title="View profile">
+            <div class="user-avatar" id="user-avatar">–</div>
+            <div class="user-meta">
+              <div class="user-email" id="user-email">—</div>
+            </div>
+          </a>
           <button class="icon-btn" id="logout-btn" title="Log out" type="button">
             <svg viewBox="0 0 24 24"><path d="M10 17v-2H4V9h6V7l5 5-5 5zM14 2a2 2 0 0 1 2 2v3h-2V4H6v16h8v-3h2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8z"/></svg>
           </button>
@@ -55,6 +69,6 @@
   <div id="toast-stack" class="toast-stack" aria-live="assertive"></div>
   <div id="modal-root"></div>
 
-  <script src="/app.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>
