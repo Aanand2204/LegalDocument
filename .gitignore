@@ -1,6 +1,5 @@
 # Environments
 legalenv/
-.venv/
 __pycache__/
 *.pyc
 

@@ -1,4 +1,4 @@
-"""Shared date/sentence-matching helpers used by several mock agents."""
+"""Shared date/sentence-matching helpers used across services and agents."""
 from __future__ import annotations
 
 import re
