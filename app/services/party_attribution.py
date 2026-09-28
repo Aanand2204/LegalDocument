@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from app.llm.mock.text_utils import sentence_containing
+from app.services.text_utils import sentence_containing
 
 BURDEN = "burden"  # the named actor bears the risk (e.g. the indemnifier)
 ADVANTAGE = "advantage"  # the named actor benefits; risk falls on the other party

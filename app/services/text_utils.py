@@ -45,8 +45,7 @@ def normalize_whitespace(text: str) -> str:
 def sentence_bounds(text: str, index: int, window_start: int, window_end: int) -> tuple[int, int]:
     """Start/end offsets of the sentence containing `index`, bounded to
     [window_start, window_end] and never crossing a decimal point inside
-    sub-clause numbering like "4.1" (also used by app/llm/mock/clause.py's
-    _paragraph_containing, for the same reason)."""
+    sub-clause numbering like "4.1"."""
     start = window_start
     for match in _SENTENCE_END_RE.finditer(text, window_start, index):
         start = match.end()
