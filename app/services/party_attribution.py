@@ -22,18 +22,48 @@ class AttributionSignal:
 
 INDEMNIFICATION = AttributionSignal(
     "indemnif",
-    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+shall\s+indemnify"),
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+defend,\s+indemnify|shall\s+indemnify|agrees\s+to\s+indemnify)", re.IGNORECASE),
     BURDEN,
 )
 LIABILITY = AttributionSignal(
     "liability",
-    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})(?:'s\s+liability|\s+shall\s+be\s+liable)"),
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})(?:'s\s+liability|\s+shall\s+be\s+liable|\s+assumes\s+all\s+liability)", re.IGNORECASE),
     BURDEN,
 )
 SOLE_DISCRETION = AttributionSignal(
     "sole discretion",
-    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})(?:'s|,\s+in\s+its)\s+sole\s+discretion"),
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})(?:'s|,\s+in\s+its|\s+in\s+its)\s+sole\s+discretion", re.IGNORECASE),
     ADVANTAGE,
+)
+PAYMENT = AttributionSignal(
+    "pay",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+pay|agrees\s+to\s+pay|is\s+obligated\s+to\s+pay|will\s+pay)", re.IGNORECASE),
+    BURDEN,
+)
+TERMINATION = AttributionSignal(
+    "terminate",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:may\s+terminate|has\s+the\s+right\s+to\s+terminate|reserves\s+the\s+right\s+to\s+terminate)", re.IGNORECASE),
+    ADVANTAGE,
+)
+CONFIDENTIALITY = AttributionSignal(
+    "confidential",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+keep|agrees\s+to\s+keep|shall\s+maintain\s+the\s+confidentiality)", re.IGNORECASE),
+    BURDEN,
+)
+NON_COMPETE = AttributionSignal(
+    "compete",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+not\s+compete|agrees\s+not\s+to\s+compete|shall\s+not\s+engage)", re.IGNORECASE),
+    BURDEN,
+)
+AUDIT = AttributionSignal(
+    "audit",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+have\s+the\s+right\s+to\s+audit|may\s+audit|reserves\s+the\s+right\s+to\s+audit)", re.IGNORECASE),
+    ADVANTAGE,
+)
+INSURANCE = AttributionSignal(
+    "insurance",
+    re.compile(r"([A-Z][\w&.,'-]*(?:\s+[A-Z][\w&.,'-]*){0,4})\s+(?:shall\s+maintain|must\s+maintain|shall\s+obtain|shall\s+carry)\s+(?:commercial\s+|general\s+)?insurance", re.IGNORECASE),
+    BURDEN,
 )
 
 

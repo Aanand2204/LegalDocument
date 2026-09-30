@@ -22,11 +22,20 @@ class ClauseExtractionExecutor(DbExecutor):
     @handler
     async def run(self, state: PipelineState, ctx: WorkflowContext[PipelineState]) -> None:
         self._log_stage_start(state)
-        result = await run_clause_extraction(state.text)
+        contract = repo.get_contract(self.db, state.contract_id)
+        other_parties = [p for p in (contract.parties or []) if p != state.represented_party] if contract else None
+        result = await run_clause_extraction(
+            state.text,
+            represented_party=state.represented_party,
+            other_parties=other_parties,
+        )
         self._log_agent_run(
             state,
             agent_name="clause_agent",
-            input_data={"text_length": len(state.text)},
+            input_data={
+                "text_length": len(state.text),
+                "represented_party": state.represented_party,
+            },
             output_data=result,
         )
 

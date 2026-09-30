@@ -44,6 +44,9 @@ def extract_document(filename: str, data: bytes) -> ExtractedDocument:
     else:
         raise UnsupportedDocumentType(f"Unsupported document type: {suffix!r}. Use .pdf or .docx.")
 
+    # Clean encoding artifacts commonly found in PDF/DOCX extractions
+    text = text.replace("\ufffd", "—").replace("\xa0", " ").replace("\x00", "")
+
     return ExtractedDocument(text=text, sha256=compute_sha256(data))
 
 

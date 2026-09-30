@@ -1,4 +1,4 @@
-﻿"""Deterministic mock chat client.
+"""Deterministic mock chat client.
 
 No API key, no network call, no real language understanding ÔÇö this exists
 so the whole agent pipeline (intake -> clause -> risk -> deadline ->
@@ -44,21 +44,21 @@ _NOTICE_DAYS_RE = re.compile(r"(\d+)\s*\)?\s*-?\s*days?", re.IGNORECASE)
 
 # clause_type -> keyword(s) that signal its presence in contract text.
 CLAUSE_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "Payment Terms": ("payment terms", "payment schedule"),
-    "Termination": ("termination",),
+    "Payment Terms": ("payment terms", "payment schedule", "compensation and benefits", "compensation"),
+    "Termination": ("termination", "term and termination"),
     "Renewal": ("renewal", "renew "),
-    "Liability": ("liability",),
-    "Indemnification": ("indemnif",),
-    "Confidentiality": ("confidential",),
+    "Liability": ("limitation of liability", "liability"),
+    "Indemnification": ("indemnification", "indemnif"),
+    "Confidentiality": ("confidentiality", "confidential information"),
     "Data Protection": ("data protection", "gdpr", "personal data"),
-    "Intellectual Property": ("intellectual property",),
-    "Non-compete": ("non-compete", "noncompete"),
+    "Intellectual Property": ("intellectual property", "inventions", "proprietary rights"),
+    "Non-compete": ("non-compete", "noncompete", "restrictive covenants", "competing business"),
     "Non-solicitation": ("non-solicitation", "nonsolicitation"),
-    "Governing Law": ("governing law",),
+    "Governing Law": ("governing law", "governed by and construed", "governed by the laws", "applicable law"),
     "Dispute Resolution": ("dispute resolution", "arbitration"),
     "Insurance": ("insurance",),
-    "Audit Rights": ("audit rights", "right to audit"),
-    "Force Majeure": ("force majeure",),
+    "Audit Rights": ("audit rights", "right to audit", "audit"),
+    "Force Majeure": ("force majeure", "acts of god", "circumstances beyond its reasonable control"),
 }
 
 CONTRACT_TYPE_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -153,52 +153,107 @@ def _mock_intake(text: str) -> dict:
     }
 
 
-# A numbered section heading ÔÇö "12. Insurance and Indemnification. ..." ÔÇö
-# is a strong, common signal for where one clause ends and the next
-# begins in real contracts (unlike a fixed character window, which lands
-# mid-word as often as not).
-_HEADING_RE = re.compile(r"\b(\d{1,3})\.\s+(?=[A-Z])")
-_MAX_CLAUSE_LENGTH = 3000  # guards against a runaway match on unnumbered text
+_SECTION_SPLIT_RE = re.compile(
+    r"(?=(?:^|\n)\s*(?:ARTICLE\s+\d+|SECTION\s+\d+|Section\s+\d+|EXHIBIT\s+[A-Z]|SCHEDULE\s+[A-Z]|\b\d{1,2}\.\s+[A-Z]))",
+    re.IGNORECASE,
+)
+_MAX_CLAUSE_LENGTH = 3000
 
 
-def _paragraph_containing(text: str, index: int) -> str:
-    """The complete clause/paragraph around character `index` of
-    (whitespace-normalized) `text` ÔÇö evidence a lawyer can actually read,
-    not a fixed-width snippet that starts and ends mid-word. Prefers
-    numbered-heading boundaries; falls back to the enclosing sentence for
-    text that isn't numbered, capped so neither can swallow half the
-    document."""
-    headings = [m.start() for m in _HEADING_RE.finditer(text)]
-    earlier = [h for h in headings if h <= index]
-    later = [h for h in headings if h > index]
-    if earlier and (later[0] if later else len(text)) - earlier[-1] <= _MAX_CLAUSE_LENGTH:
-        return text[earlier[-1] : (later[0] if later else len(text))].strip()
+def _clean_clause_text(text: str) -> str:
+    return text.replace("\ufffd", "—").replace("\x00", "")
 
-    start = text.rfind(".", max(0, index - _MAX_CLAUSE_LENGTH), index)
-    start = start + 1 if start != -1 else max(0, index - _MAX_CLAUSE_LENGTH // 2)
-    end = text.find(".", index, index + _MAX_CLAUSE_LENGTH)
-    end = end + 1 if end != -1 else min(len(text), index + _MAX_CLAUSE_LENGTH // 2)
-    return text[start:end].strip()
+
+def _format_clause_blocks(raw: str) -> str:
+    cleaned = _clean_clause_text(raw).strip()
+    if not cleaned:
+        return ""
+    lines = [line.strip() for line in cleaned.split("\n") if line.strip()]
+    if not lines:
+        return ""
+
+    formatted_blocks: list[str] = []
+    for line in lines:
+        # If line starts a new section, subsection (like 4.1, (a), 1.), or all-caps header
+        if re.match(
+            r"^(?:ARTICLE\s+\d+|SECTION\s+\d+|Section\s+\d+|\d+\.\d+|\d+\.|\([a-z0-9]+\)|[A-Z\s]{4,}:)",
+            line,
+        ):
+            formatted_blocks.append(line)
+        else:
+            if formatted_blocks:
+                formatted_blocks[-1] += " " + line
+            else:
+                formatted_blocks.append(line)
+
+    return "\n\n".join(formatted_blocks).strip()
+
+
+def _extract_clause_section(cleaned_full: str, keywords: tuple[str, ...]) -> str | None:
+    sections = [s.strip() for s in _SECTION_SPLIT_RE.split(cleaned_full) if s.strip()]
+
+    # 1. Dedicated Article / Section heading match (skipping recitals/preamble)
+    for s in sections:
+        first_line = s.split("\n")[0].lower()
+        if "recital" in first_line or "whereas" in first_line:
+            continue
+        if any(kw in first_line for kw in keywords):
+            capped = s[:_MAX_CLAUSE_LENGTH] if len(s) > _MAX_CLAUSE_LENGTH else s
+            return _format_clause_blocks(capped)
+
+    # 2. Numbered subsection match (e.g. 9.1 Governing Law or 9.8 Force Majeure)
+    subsection_pattern = re.compile(
+        r"(?=(?:^|\n)\s*(?:\d+\.\d+|\d+\.|\([a-z0-9]+\))\s+)", re.MULTILINE
+    )
+    for s in sections:
+        first_line = s.split("\n")[0].lower()
+        if "recital" in first_line or "whereas" in first_line:
+            continue
+        subsections = [sub.strip() for sub in subsection_pattern.split(s) if sub.strip()]
+        for sub in subsections:
+            sub_lower = sub.lower()
+            if any(kw in sub_lower for kw in keywords):
+                header = s.split("\n")[0].strip()
+                if header and not sub.startswith(header):
+                    return _format_clause_blocks(header + "\n" + sub)
+                return _format_clause_blocks(sub)
+
+    # 3. Substantive body match within sections
+    for s in sections:
+        first_line = s.split("\n")[0].lower()
+        if "recital" in first_line or "whereas" in first_line:
+            continue
+        s_lower = s.lower()
+        if any(kw in s_lower for kw in keywords):
+            capped = s[:_MAX_CLAUSE_LENGTH] if len(s) > _MAX_CLAUSE_LENGTH else s
+            return _format_clause_blocks(capped)
+
+    # 4. Fallback search across full text
+    lower = cleaned_full.lower()
+    for kw in keywords:
+        idx = lower.find(kw)
+        if idx != -1:
+            start = max(0, idx - 100)
+            end = min(len(cleaned_full), idx + 800)
+            return _format_clause_blocks(cleaned_full[start:end])
+
+    return None
 
 
 def _mock_clause(text: str) -> dict:
-    normalized = _normalize_whitespace(text)
-    lower = normalized.lower()
+    cleaned = _clean_clause_text(text)
     clauses = []
     for clause_type, keywords in CLAUSE_KEYWORDS.items():
-        for kw in keywords:
-            idx = lower.find(kw)
-            if idx == -1:
-                continue
+        extracted = _extract_clause_section(cleaned, keywords)
+        if extracted and len(extracted) > 20:
             clauses.append(
                 {
                     "clause_type": clause_type,
-                    "text": _paragraph_containing(normalized, idx),
+                    "text": extracted,
                     "page_number": None,
-                    "confidence": 0.8,
+                    "confidence": 0.85,
                 }
             )
-            break
     return {"clauses": clauses}
 
 

@@ -17,7 +17,11 @@ If the prompt includes a "Represented party" line, evaluate risk from
 that party's perspective: prioritize clauses that disadvantage, impose
 extra obligations on, or create loss exposure for the represented party
 specifically, and do not flag clauses that are one-sided in the
-represented party's favor. If no "Represented party" line is present,
+represented party's favor. Any proposed suggested_change (replacement or
+additional clause language) must be explicitly personalized to protect and
+favor the represented party (e.g., capping their liability, narrowing their
+indemnity obligations, preserving their rights) rather than generic or
+generalized language. If no "Represented party" line is present,
 evaluate risk neutrally across all parties as usual.
 
 The suggested_change is a concrete drafting suggestion — proposed

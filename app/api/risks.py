@@ -33,6 +33,12 @@ def list_clauses(
     clauses = repo.list_clauses(db, contract_id)
     annotated = personalize_clauses(clauses, contract.represented_party, contract.parties or [])
     return [
-        ClauseOut.model_validate(clause).model_copy(update={"relevance": relevance, "impact_note": note})
-        for clause, relevance, note in annotated
+        ClauseOut.model_validate(clause).model_copy(
+            update={
+                "relevance": relevance,
+                "impact_note": note,
+                "benefited_party": benefited_party,
+            }
+        )
+        for clause, relevance, note, benefited_party in annotated
     ]

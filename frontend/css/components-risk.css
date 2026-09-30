@@ -73,7 +73,28 @@
 }
 .clause-item summary::-webkit-details-marker { display: none; }
 .clause-item summary:hover { background: var(--surface-3); }
-.clause-item .clause-summary-row { display: flex; align-items: center; gap: 10px; }
+.clause-item .clause-summary-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.clause-item .badge-benefit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.clause-item .badge-benefit .benefit-label {
+  color: var(--text-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.clause-item .badge-benefit strong {
+  color: var(--accent);
+  font-weight: 600;
+}
 .clause-item .clause-summary-row .hint { margin-left: auto; }
 .clause-item .impact-note { font-size: 11.5px; color: var(--accent); font-style: italic; }
 .clause-item.relevance-high { border-left: 3px solid var(--accent); }

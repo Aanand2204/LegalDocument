@@ -17,3 +17,4 @@ class ClauseOut(BaseModel):
     created_at: dt.datetime
     relevance: str = "neutral"
     impact_note: str | None = None
+    benefited_party: str | None = None

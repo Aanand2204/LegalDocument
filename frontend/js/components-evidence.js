@@ -1,12 +1,17 @@
 import { badgeHtml, escapeHtml, levelSlug } from "./format.js";
 import { CHEVRON_ICON, ICONS } from "./icons.js";
 
-function evidenceDropdownHtml({ summary, hint, body, note, relevance }) {
+function evidenceDropdownHtml({ summary, hint, body, note, relevance, benefitedParty }) {
   return `
     <details class="clause-item${relevance ? ` relevance-${relevance}` : ""}">
       <summary>
         <span class="clause-summary-row">
           <span class="risk-card-title">${escapeHtml(summary)}</span>
+          ${
+            benefitedParty
+              ? `<span class="badge badge-benefit"><span class="benefit-label">Benefits:</span> <strong>${escapeHtml(benefitedParty)}</strong></span>`
+              : ""
+          }
           ${hint ? `<span class="hint">${escapeHtml(hint)}</span>` : ""}
           ${CHEVRON_ICON}
         </span>
@@ -23,6 +28,7 @@ export function clauseItemHtml(clause) {
     body: clause.clause_text,
     note: clause.impact_note,
     relevance: clause.relevance,
+    benefitedParty: clause.benefited_party,
   });
 }
 
