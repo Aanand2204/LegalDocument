@@ -1,7 +1,5 @@
-"""Bulk-deletes a user's contracts and everything that hangs off them --
-used by the "Clear all contracts" reset action. Cleans up governance
-events and on-disk documents explicitly, since neither is reachable
-through Contract's own ORM relationships/cascade."""
+"""Bulk-deletes a user's contracts, linked events, risks, and document files."""
+
 from __future__ import annotations
 
 from pathlib import Path

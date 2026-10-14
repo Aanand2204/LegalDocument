@@ -1,6 +1,5 @@
-"""GovernanceEvent and AuditLog — the two audit-trail tables. Neither
-defines an ORM relationship() back to Contract; they're looked up by
-contract_id / resource string, not traversed as an object graph."""
+"""GovernanceEvent and AuditLog models for contract audit trail tracking."""
+
 from __future__ import annotations
 
 import datetime as dt

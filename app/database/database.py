@@ -23,9 +23,21 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 def init_db() -> None:
+    from sqlalchemy import inspect, text
+
     from app.database import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+
+    # Lightweight migration: ensure security_question and security_answer_hash exist on users table
+    with engine.begin() as conn:
+        inspector = inspect(conn)
+        if "users" in inspector.get_table_names():
+            columns = {col["name"] for col in inspector.get_columns("users")}
+            if "security_question" not in columns:
+                conn.execute(text("ALTER TABLE users ADD COLUMN security_question VARCHAR(255)"))
+            if "security_answer_hash" not in columns:
+                conn.execute(text("ALTER TABLE users ADD COLUMN security_answer_hash VARCHAR(255)"))
 
 
 def get_db() -> Generator[Session, None, None]:

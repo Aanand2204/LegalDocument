@@ -25,6 +25,9 @@ class User(Base):
     # 1-10 | 11-50 | 51-200 | 200+
     organization_size: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
+    security_question: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    security_answer_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     sessions: Mapped[list[UserSession]] = relationship(

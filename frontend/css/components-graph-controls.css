@@ -1,0 +1,143 @@
+/* Floating top control toolbar, search, filter chips, and zoom controls */
+.graph-control-toolbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 10;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.graph-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  background: rgba(20, 22, 27, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.graph-mode-toggle {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.graph-mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 550;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-mode-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.graph-mode-btn.active {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.graph-mode-btn:hover:not(.active) { color: var(--text-secondary); }
+
+.graph-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.graph-search-box svg {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 14px;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.graph-search-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  padding: 6px 10px 6px 30px;
+  width: 180px;
+  transition: all 0.15s ease;
+}
+
+.graph-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  width: 220px;
+  background: var(--surface-3);
+}
+
+.graph-chip-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.graph-chip {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.graph-chip:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+.graph-chip.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(47, 217, 199, 0.35);
+}
+
+.graph-tool-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.graph-tool-btn:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.graph-tool-btn svg { width: 15px; height: 15px; fill: currentColor; }

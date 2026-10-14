@@ -31,8 +31,8 @@ export function errorStateHtml(err) {
 
 export function authBrandHtml() {
   return `
-    <div class="auth-brand">
+    <a class="auth-brand" href="#/home" title="Go to LegalGuard AI homepage">
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">LegalGuard<em>AI</em></span>
-    </div>`;
+    </a>`;
 }

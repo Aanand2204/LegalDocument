@@ -7,21 +7,25 @@ import { renderContracts } from "./views/contracts.js";
 import { renderContractDetail } from "./views/contract-detail.js";
 import { renderDeadlines } from "./views/deadlines.js";
 import { renderAudit } from "./views/audit.js";
+import { renderInteractionGraph } from "./views/interaction-graph.js";
 import { renderHome } from "./views/home.js";
-import { renderLogin, renderRegister } from "./views/auth.js";
+import { renderLogin, renderRegister, renderForgotPassword } from "./views/auth.js";
 import { renderProfile } from "./views/profile.js";
 
-const NO_SESSION_REQUIRED = new Set(["/home", "/login", "/register"]);
-const BOUNCE_IF_LOGGED_IN = new Set(["/login", "/register"]);
+const NO_SESSION_REQUIRED = new Set(["/home", "/login", "/register", "/forgot-password"]);
+const BOUNCE_IF_LOGGED_IN = new Set(["/login", "/register", "/forgot-password"]);
 
 const ROUTES = [
   { pattern: /^\/home$/, render: renderHome, topLevel: null },
   { pattern: /^\/login$/, render: renderLogin, topLevel: null },
   { pattern: /^\/register$/, render: renderRegister, topLevel: null },
+  { pattern: /^\/forgot-password$/, render: renderForgotPassword, topLevel: null },
   { pattern: /^\/$/, render: renderDashboard, topLevel: "/" },
   { pattern: /^\/contracts$/, render: renderContracts, topLevel: "/contracts" },
   { pattern: /^\/contracts\/(\d+)\/audit$/, render: (m) => renderAudit(m[1]), topLevel: "/contracts" },
+  { pattern: /^\/contracts\/(\d+)\/(?:interaction-graph|graph)$/, render: (m) => renderInteractionGraph(m[1]), topLevel: "/contracts" },
   { pattern: /^\/contracts\/(\d+)$/, render: (m) => renderContractDetail(m[1]), topLevel: "/contracts" },
+
   { pattern: /^\/deadlines$/, render: renderDeadlines, topLevel: "/deadlines" },
   { pattern: /^\/profile$/, render: renderProfile, topLevel: null },
 ];

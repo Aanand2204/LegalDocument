@@ -1,10 +1,5 @@
-"""Pluggable chat-client factory for LLM-backed agents.
+"""Pluggable chat-client factory for LLM-backed agents via BaseChatClient."""
 
-Every agent talks to the model only through `agent_framework.BaseChatClient`
-obtained here. This module is the single seam for swapping providers: set
-LLM_PROVIDER in the environment (see config.py / .env.example) and add a
-branch below. Only "mock" is implemented today — see mock_client.py.
-"""
 from __future__ import annotations
 
 from functools import lru_cache

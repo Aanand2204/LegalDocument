@@ -1,6 +1,5 @@
-"""Contract router. Route handlers live in contracts_upload.py and
-contracts_analysis.py, each imported below for their side effect of
-registering routes onto this shared router."""
+"""Contract router combining handlers from upload and analysis submodules."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter

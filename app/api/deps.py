@@ -1,6 +1,5 @@
-"""Shared FastAPI dependencies: DB session, session-cookie auth, and
-per-account contract ownership (no roles — every account can act on
-anything it owns; require_owned_* is the ownership boundary)."""
+"""Shared FastAPI dependencies: DB session, session auth, and contract ownership."""
+
 from __future__ import annotations
 
 import logging

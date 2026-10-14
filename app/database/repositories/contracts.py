@@ -32,9 +32,8 @@ def list_contracts(
 
 
 def list_contracts_for_user(db: Session, uploaded_by: str) -> list[Contract]:
-    """Every contract owned by a user, unpaginated -- for bulk operations
-    like clearing all contracts, where list_contracts' default page size
-    would silently leave some behind."""
+    """Every contract owned by a user, unpaginated for bulk operations."""
+
     stmt = select(Contract).where(Contract.uploaded_by == uploaded_by)
     return list(db.scalars(stmt))
 

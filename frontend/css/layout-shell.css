@@ -22,6 +22,14 @@
   align-items: center;
   gap: 10px;
   padding: 0 6px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.brand:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
 }
 .brand-mark {
   width: 30px;

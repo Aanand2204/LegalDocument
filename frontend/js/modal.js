@@ -1,8 +1,7 @@
 import { escapeHtml } from "./format.js";
 
-// Shared scaffolding for every modal below: create the backdrop, append it,
-// resolve a Promise via close(), and wire the common backdrop-click/cancel
-// handlers. Each modal supplies its own markup and confirm-button wiring.
+// Scaffolding for modals: renders backdrop, wires cancel/confirm, and resolves a Promise.
+
 function openBackdrop(innerHtml, wire) {
   return new Promise((resolve) => {
     const root = document.getElementById("modal-root");

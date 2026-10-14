@@ -1,0 +1,48 @@
+/* Floating bottom legend bar and responsive container rules */
+.graph-legend {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  background: rgba(18, 20, 25, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 10;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.graph-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.graph-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.graph-legend-line {
+  width: 14px;
+  height: 2px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .graph-container {
+    height: 70vh;
+  }
+  .graph-inspector {
+    width: calc(100% - 28px);
+  }
+}

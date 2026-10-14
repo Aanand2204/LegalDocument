@@ -67,8 +67,13 @@ export async function renderContractDetail(id) {
           <p>${escapeHtml(contract.contract_type || "Unclassified")} · ${parties.join(" & ") || "Parties unknown"}${keyDates ? ` · ${keyDates}` : ""}</p>
           ${perspectiveLine}
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; align-items:center;">
           <a class="btn btn-ghost" href="#/contracts/${id}/audit">Audit trail</a>
+          ${
+            analyzed
+              ? `<a class="btn btn-ghost" href="#/contracts/${id}/interaction-graph" id="btn-interaction-graph" title="View interactive interaction graph">Interaction graph</a>`
+              : `<button class="btn btn-ghost" id="btn-interaction-graph" disabled title="Complete AI analysis to enable interaction graph" style="opacity: 0.5; cursor: not-allowed;">Interaction graph</button>`
+          }
           ${!analyzed ? `<button class="btn btn-primary" data-action="analyze" ${representedParty ? "" : "disabled"}>Run AI analysis</button>` : ""}
         </div>
       </div>

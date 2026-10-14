@@ -23,7 +23,11 @@ class ClauseExtractionExecutor(DbExecutor):
     async def run(self, state: PipelineState, ctx: WorkflowContext[PipelineState]) -> None:
         self._log_stage_start(state)
         contract = repo.get_contract(self.db, state.contract_id)
-        other_parties = [p for p in (contract.parties or []) if p != state.represented_party] if contract else None
+        other_parties = (
+            [p for p in (contract.parties or []) if p != state.represented_party]
+            if contract
+            else None
+        )
         result = await run_clause_extraction(
             state.text,
             represented_party=state.represented_party,

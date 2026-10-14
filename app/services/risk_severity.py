@@ -1,7 +1,5 @@
-"""Risk severity <-> score band mapping, shared by the risk agent and its
-mock. Lives here rather than in app.agents.risk_agent because
-app.llm.mock.risk needs it too, and importing it from risk_agent would be
-circular (mock.risk is already reached via risk_agent -> ... -> mock_client)."""
+"""Risk severity and score band mapping shared across risk agent and mock."""
+
 from __future__ import annotations
 
 # each entry is ceiling, level, representative_score

@@ -1,9 +1,5 @@
-"""Thin per-entity query helpers, kept out of the API route handlers.
+"""Thin per-entity query helpers re-exported for callers as repo.<func>."""
 
-Split into one module per entity; re-exported here so existing callers'
-`from app.database import repositories as repo; repo.get_contract(...)`
-keeps working unchanged.
-"""
 from __future__ import annotations
 
 from app.database.repositories.auth import (
@@ -13,6 +9,8 @@ from app.database.repositories.auth import (
     get_user,
     get_user_by_email,
     get_valid_session,
+    reset_user_password,
+    revoke_all_user_sessions,
     revoke_session,
     touch_session,
     update_user_profile,
@@ -70,6 +68,8 @@ __all__ = [
     "log_audit",
     "log_governance_event",
     "record_risk_decision",
+    "reset_user_password",
+    "revoke_all_user_sessions",
     "revoke_session",
     "touch_session",
     "update_contract_status",

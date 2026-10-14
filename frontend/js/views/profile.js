@@ -1,12 +1,11 @@
 import { state } from "../state.js";
 import { api } from "../api.js";
-import { ICONS } from "../icons.js";
 import { toast } from "../toast.js";
 import { escapeHtml } from "../format.js";
 import { view } from "../view-helpers.js";
 import { openPasswordModal } from "../modal.js";
 import { route } from "../router.js";
-import { ORG_SIZES } from "../constants.js";
+import { ORG_SIZES, SECURITY_QUESTIONS } from "../constants.js";
 
 export function renderProfile() {
   const user = state.user;
@@ -41,7 +40,17 @@ export function renderProfile() {
           <div class="field"><label for="phone_number">Phone number</label><input id="phone_number" type="tel" value="${escapeHtml(user.phone_number || "")}" /></div>`
         }
         <div class="field"><label for="email">${isOrg ? "Organization email" : "Email"}</label><input id="email" type="email" value="${escapeHtml(user.email)}" required /></div>
-        <div class="field"><label for="new_password">New password</label><input id="new_password" type="password" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep current" /></div>
+        <div class="field" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+          <label for="security_question">Security Question (for recovery)</label>
+          <select id="security_question">
+            ${SECURITY_QUESTIONS.map((q) => `<option value="${escapeHtml(q)}" ${user.security_question === q ? "selected" : ""}>${escapeHtml(q)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="security_answer">Security Answer</label>
+          <input id="security_answer" type="text" placeholder="Leave blank to keep existing answer" autocomplete="off" />
+        </div>
+        <div class="field" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);"><label for="new_password">New password</label><input id="new_password" type="password" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep current" /></div>
         <div class="field"><label for="current_password">Current password</label><input id="current_password" type="password" autocomplete="current-password" placeholder="Required to change email or password" /></div>
         <button class="btn btn-primary" type="submit">Save changes</button>
       </form>
@@ -73,6 +82,8 @@ function wireProfileForm(user) {
         email: document.getElementById("email").value.trim(),
         current_password: document.getElementById("current_password").value || null,
         new_password: document.getElementById("new_password").value || null,
+        security_question: document.getElementById("security_question")?.value || null,
+        security_answer: document.getElementById("security_answer")?.value?.trim() || null,
         ...(isOrg
           ? {
               organization_name: document.getElementById("organization_name").value.trim(),
@@ -88,7 +99,14 @@ function wireProfileForm(user) {
       toast("Profile updated", "success");
       renderProfile();
     } catch (err) {
-      errorBox.innerHTML = `<div class="auth-error">${ICONS.alert}${escapeHtml(err.message)}</div>`;
+      errorBox.innerHTML = `
+        <div class="auth-error" role="alert">
+          <div class="auth-error-icon"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm0 6 6.5 11h-13L12 8zm-.9 3.5v3.6h1.8v-3.6h-1.8zm0 4.6v1.7h1.8v-1.7h-1.8z"/></svg></div>
+          <div class="auth-error-content">
+            <span class="auth-error-title">Update Failed</span>
+            <div class="auth-error-msg">${escapeHtml(err.message)}</div>
+          </div>
+        </div>`;
       submitBtn.disabled = false;
       submitBtn.textContent = "Save changes";
     }

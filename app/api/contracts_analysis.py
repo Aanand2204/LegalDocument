@@ -1,7 +1,7 @@
 """Contract AI-analysis and compliance endpoints."""
 from __future__ import annotations
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.contracts import router
@@ -14,9 +14,11 @@ from app.schemas.contract import (
     ContractAnalyzeResponse,
     PartyDetectionResponse,
 )
+from app.schemas.interaction_graph import InteractionGraphResponse
 from app.services import document_service
 from app.services.compliance_service import compute_compliance
 from app.services.intake_service import detect_parties
+from app.services.interaction_graph_service import build_contract_interaction_graph
 from app.workflows.contract_review import run_contract_review
 
 
@@ -88,3 +90,19 @@ async def get_contract_compliance(
         violations=result.get("violations", []),
         score=float(result.get("score", 100.0)),
     )
+
+
+@router.get("/{contract_id}/interaction-graph", response_model=InteractionGraphResponse)
+async def get_contract_interaction_graph(
+    contract_id: int,
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+):
+    contract = require_owned_contract(db, contract_id, user)
+    if contract.status == "uploaded":
+        raise HTTPException(
+            status_code=400,
+            detail="Contract AI analysis must be completed before the interaction graph is available.",
+        )
+    return build_contract_interaction_graph(db, contract)
+

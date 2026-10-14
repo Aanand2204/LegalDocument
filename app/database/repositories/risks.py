@@ -15,9 +15,8 @@ def add_risks(db: Session, contract_id: int, risks: list[dict]) -> list[Risk]:
 
 
 def delete_risks_for_contracts(db: Session, contract_ids: list[int]) -> None:
-    """Risk.clause_id has no relationship() modeling its FK to Clause, so
-    Contract's cascade delete doesn't know to order Risk before Clause --
-    delete Risks explicitly first to avoid violating that FK."""
+    """Explicitly delete Risks for contracts to maintain foreign key integrity."""
+
     if not contract_ids:
         return
     db.execute(delete(Risk).where(Risk.contract_id.in_(contract_ids)))
