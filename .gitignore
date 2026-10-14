@@ -8,7 +8,6 @@ __pycache__/
 
 # Uploaded contracts (local dev storage)
 documents/*
-!documents/.gitkeep
 
 # Application logs (see app/logging_config.py)
 logs/
@@ -26,3 +25,7 @@ htmlcov/
 .coverage
 
 .claude/
+
+# Databases
+*.db
+*.sqlite3
