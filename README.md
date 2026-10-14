@@ -1,84 +1,76 @@
 # LegalGuard AI
 
-Agentic contract risk & compliance platform. **AI recommends, a human
-decides** — nothing in this codebase can approve or reject a contract
-except a lawyer, via the review endpoints. 
+Agentic contract risk & compliance platform. **AI recommends, a human decides** — nothing in this codebase can approve or reject a contract except a lawyer via review endpoints.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     Browser["Browser SPA\n(frontend/)"] <-->|session cookie| API["FastAPI\n(main.py, app/api/)"]
-    API <-->|SQLAlchemy| DB[("PostgreSQL\n(Aiven)")]
+    API <-->|SQLAlchemy| DB[("Database\nPostgres / SQLite")]
 
-    subgraph Pipeline["Governed review pipeline (app/workflows/)"]
+    subgraph Pipeline["Governed Review Pipeline (app/workflows/)"]
         direction LR
         Intake --> Clause --> Risk --> Deadline --> Compliance --> Governance
     end
 
     API -->|POST .../analyze| Pipeline
-    Governance -->|recommendation only, RULE-001| API
-    Governance -->|writes| Audit[("Audit trail\nGovernanceEvent / AuditLog")]
-    API -->|POST .../review or .../approve| Lawyer(["Human review"])
-    Lawyer -->|the only path to approved/rejected| DB
+    Governance -->|audit events & rules| Audit[("Audit Trail\nGovernanceEvent / AuditLog")]
+    API -->|GET .../interaction-graph| Graph[("Interactive Graph\nForce-Directed DAG")]
+    API -->|POST .../review| Lawyer(["Human Reviewer"])
+    Lawyer -->|the only path to approve/reject| DB
 ```
 
-Each pipeline stage is a mock-LLM-backed agent (`app/agents/`) run through
-a real `agent_framework` workflow; `app/governance/` evaluates their
-output against RULE-001–008 before anything reaches the API response.
+## Core Features
 
-## Setup & run
+- **5-Agent Legal Review Pipeline**: Intake, Clause Extraction, Risk Assessment, Milestone Deadlines, and Policy Compliance via `agent_framework`.
+- **Interactive Contract Interaction Graph**: Force-directed SVG dependency visualizer with dual-mode views (*Entity & Obligations* and *AI Agent Pipeline*), pan-zoom, search filtering, and inspector drawer.
+- **Client-Centric Party Attribution**: Analyzes clauses to balance rights vs. liabilities for the represented client against counterparties.
+- **Security-Question Password Recovery**: Two-step account recovery requiring verification of user-configured security questions before password resets.
+- **Human-in-the-Loop Governance**: Strict enforcement of RULE-001–008 policies with complete cryptographic hash verification and audit logging.
+- **Modular Design**: Strict file modularity (≤ 150 lines per module) across backend services, schemas, and frontend view components.
+
+## Quickstart
+
+```bash
+# 1. Install dependencies
+uv pip install -r requirements.txt
+
+# 2. Configure environment
+cp .env.example .env
+
+# 3. Launch the development server
+python main.py
+```
+
+Access the application in your browser at `http://127.0.0.1:8000`.
+
+## Configuration
+
+Set environment variables in `.env`:
+- `DATABASE_URL`: PostgreSQL connection string (defaults to local SQLite `sqlite:///./legalguard.db` if omitted).
+- `MOCK_LLM`: Set `true` (default) for deterministic mock pipeline runs or `false` for live LLM providers.
+- `SESSION_INACTIVITY_MINUTES`: Session lifetime duration (default: `180`).
+
+## Modular Project Structure
 
 ```
-uv pip install -r requirements.txt   # installs into legalenv/
-python main.py                       # http://127.0.0.1:8000
-```
-
-`.env` is required: copy `.env.example` to `.env` and set `DATABASE_URL`
-to your Aiven Postgres connection string — there is no local-database
-fallback. Every other setting defaults to zero-setup local values (mock
-LLM, no signing secret: sessions are opaque tokens looked up in
-`user_sessions`, not JWTs).
-
-Sessions slide forward on every request and lapse after
-`SESSION_INACTIVITY_MINUTES` (default 180) of idleness; the cookie itself
-has no expiry, so closing the browser ends the session too.
-
-Any account can upload, analyze, and review — but only sees its own
-contracts (`require_owned_contract`); another account's contract ID 404s
-exactly like a nonexistent one.
-
-## What's implemented
-
-- FastAPI + PostgreSQL (Aiven), real bcrypt accounts, DB-backed sessions
-- 5 agents (intake/clause/risk/deadline/compliance) via `agent_framework`
-- Governance layer enforcing RULE-001–008, full audit trail, console +
-  rotating-file logging
-- Review/override endpoints, 90/30/7-day deadline checks
-- Hand-styled dashboard: public homepage, login/register, contract
-  upload & detail (risk gauge, compliance checklist), deadlines, audit
-  trail
-
-## What's deferred
-
-React frontend, Entra ID auth, role-based access, Azure AI Search RAG,
-Azure Functions scheduling, a real LLM provider, Docker/CI/CD, Azure
-deployment — see the implementation plan for details.
-
-## Project structure
-
-```
-main.py, config.py      entrypoint + environment-driven settings
-app/
-├── api/                route handlers
-├── agents/             the 5 agents + shared LLM-call helper
-├── workflows/          agent_framework pipeline
-├── governance/         rules, evaluator, audit logging
-├── llm/                chat-client seam + mock implementation
-├── services/           document parsing, deadlines, auth, notifications
-├── database/           models, engine/session, query helpers
-├── schemas/            Pydantic models
-└── logging_config.py
-frontend/                static SPA, no build step
-policies/                human-readable policy documents
+├── main.py, config.py            Entrypoint and environment settings
+├── app/
+│   ├── agents/                   Intake, clause, risk, deadline, compliance agents
+│   ├── api/                      Modular route handlers (auth, contracts, reviews, graph)
+│   ├── database/                 SQLAlchemy models and repository helpers
+│   ├── governance/               RULE policies, evaluator, and audit trail
+│   ├── llm/                      Mock chat client, parsers, and data handlers
+│   ├── schemas/                  Pydantic data models and schemas
+│   ├── services/                 Graph builders, party attribution, auth, deadlines
+│   └── workflows/                Workflow executors and pipeline orchestration
+├── frontend/
+│   ├── css/                      Modular stylesheet components (shell, graph, auth)
+│   ├── js/
+│   │   ├── views/                SPA route views and controllers
+│   │   │   └── graph/            SVG renderers, physics simulation, pan-zoom, inspector
+│   │   └── ...                   API client, state store, formatters, and router
+│   └── index.html                SPA single-page shell
+└── policies/                     Human-readable policy specifications
 ```
