@@ -6,9 +6,11 @@ import logging
 import os
 from pathlib import Path
 import tempfile
+import threading
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from config import get_settings
 
@@ -36,12 +38,28 @@ def _normalize_database_url(url: str) -> str:
 def _make_engine():
     settings = get_settings()
     url = _normalize_database_url(settings.database_url)
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite:") else {}
-    return create_engine(url, connect_args=connect_args)
+    if url.startswith("sqlite:"):
+        return create_engine(url, connect_args={"check_same_thread": False})
+    kwargs: dict = {"connect_args": {"connect_timeout": 10}}
+    if os.environ.get("VERCEL"):
+        kwargs["poolclass"] = NullPool
+    return create_engine(url, **kwargs)
 
 
 engine = _make_engine()
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+_init_lock = threading.Lock()
+_db_initialized = False
+
+
+def ensure_init_db() -> None:
+    global _db_initialized
+    if _db_initialized:
+        return
+    with _init_lock:
+        if not _db_initialized:
+            init_db()
+            _db_initialized = True
 
 
 def init_db() -> None:
@@ -63,6 +81,7 @@ def init_db() -> None:
 
 
 def get_db() -> Generator[Session, None, None]:
+    ensure_init_db()
     db = SessionLocal()
     try:
         yield db

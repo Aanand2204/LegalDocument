@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -11,7 +12,7 @@ from fastapi import FastAPI, Request, Response
 from starlette.staticfiles import StaticFiles
 
 from app.api import auth, contracts, dashboard, deadlines, reviews, risks
-from app.database.database import init_db
+from app.database.database import ensure_init_db
 from app.logging_config import configure_logging
 from config import get_settings
 
@@ -23,7 +24,8 @@ FRONTEND_DIR = Path(__file__).parent / "frontend"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    init_db()
+    if not os.environ.get("VERCEL"):
+        ensure_init_db()
     logger.info("startup complete")
     yield
     logger.info("shutting down")
