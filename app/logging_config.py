@@ -3,6 +3,8 @@ in app/governance/audit.py."""
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -30,13 +32,17 @@ def configure_logging() -> None:
     console_handler.setFormatter(formatter)
     root.addHandler(console_handler)
 
-    log_dir = Path("logs")
-    log_dir.mkdir(parents=True, exist_ok=True)
-    file_handler = RotatingFileHandler(
-        log_dir / "app.log", maxBytes=_MAX_BYTES, backupCount=_BACKUP_COUNT, encoding="utf-8"
-    )
-    file_handler.setFormatter(formatter)
-    root.addHandler(file_handler)
+    log_dir = Path(tempfile.gettempdir()) / "logs" if os.environ.get("VERCEL") else Path("logs")
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        file_handler = RotatingFileHandler(
+            log_dir / "app.log", maxBytes=_MAX_BYTES, backupCount=_BACKUP_COUNT, encoding="utf-8"
+        )
+        file_handler.setFormatter(formatter)
+        root.addHandler(file_handler)
+    except OSError:
+        # Read-only filesystem (e.g., serverless environments): rely on StreamHandler.
+        pass
 
     # Quiet uvicorn's reload-watcher chatter (it logs every fs event,
     # including our own log file growing).

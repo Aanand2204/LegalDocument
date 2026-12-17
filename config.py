@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
+import tempfile
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -33,9 +35,14 @@ class Settings(BaseSettings):
 
     @property
     def documents_path(self) -> Path:
-        path = Path(self.documents_dir)
-        path.mkdir(parents=True, exist_ok=True)
-        return path
+        temp_docs = Path(tempfile.gettempdir()) / "documents"
+        path = temp_docs if os.environ.get("VERCEL") and self.documents_dir == "./documents" else Path(self.documents_dir)
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+            return path
+        except OSError:
+            temp_docs.mkdir(parents=True, exist_ok=True)
+            return temp_docs
 
 
 @lru_cache(maxsize=1)
