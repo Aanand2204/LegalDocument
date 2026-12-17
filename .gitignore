@@ -7,7 +7,7 @@ __pycache__/
 .env
 
 # Uploaded contracts (local dev storage)
-documents/*
+documents/
 
 # Application logs (see app/logging_config.py)
 logs/
